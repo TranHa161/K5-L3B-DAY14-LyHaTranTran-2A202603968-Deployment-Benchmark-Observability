@@ -296,9 +296,32 @@ Kiểm tra `GET /health` qua Nginx:
 
 ---
 
+## Part 7: Benchmark & Observability (Bước 1, develop)
+
+Số liệu chi tiết và nhận xét nằm trong [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md), mục 1–3. File bằng chứng nằm trong `06-lab-complete/benchmark-observability/develop/reports/`.
+
+### Exercise 7.1: Đọc metrics
+- **Counter:** `http_requests_total{method="POST",route="/ask",status="200"} 1.0`. Giá trị chỉ tăng; dùng `rate()` để tính RPS.
+- **Gauge:** `agent_in_flight_requests 0.0`. Giá trị lên xuống được (số request đang xử lý).
+- **Histogram:** `llm_request_duration_seconds_bucket{le="0.2",model="mock-llm-small"} 1.0`, kèm theo `_sum` và `_count`. Prometheus dùng các bucket này để tính p95/p99 bằng `histogram_quantile`.
+- **Nếu dùng `request.url.path` làm label:** mỗi URL lạ (`/wp-admin`, `/.env`, `/a1b2c3`...) tạo thêm một time series mới cho counter, và cho cả histogram, nhân với 12 bucket. Bot quét hàng nghìn URL sẽ làm cardinality bùng nổ: Prometheus tốn RAM và chậm dần, query trên dashboard bị chậm, và có thể làm sập hệ thống giám sát. Đây là một kiểu tấn công DoS vào monitoring. Dùng route template (`/ask`) hoặc `unmatched` thì số series luôn cố định.
+- **Nhiệm vụ:** đã thêm Histogram `agent_question_length_chars` (buckets 20/50/100/200/500/1000/2000) vào `develop/app.py`, gọi `observe(len(body.question))` trong `/ask`. Kiểm tra bằng `/metrics`: `agent_question_length_chars_count 1.0`, `_sum 40.0` cho câu hỏi 40 ký tự. Không dùng label `length=...`, vì độ dài có vô số giá trị nên cũng sẽ làm cardinality bùng nổ.
+
+### Exercise 7.2: Load test & SLO
+- **Kết quả concurrency 1/10/50/100 và `MOCK_SLOW_RATE` 0/0.03/0.1:** xem bảng 2.1 và 2.2 trong `BENCHMARK_REPORT.md`.
+- **Vì sao avg chỉ tăng nhẹ mà p99 tăng vọt?** Average tính trên toàn bộ request, nên 3% request chậm thêm 1500 ms chỉ đẩy trung bình lên khoảng 45 ms. Trong khi đó, p99 chính là phần đuôi chứa những request chậm này. Số đo thực tế: avg 226.7 → 281.1 ms, còn p99 554.1 → 1705.4 ms.
+- **SLO nên đặt theo chỉ số nào?** Theo percentile (p95/p99), vì đó là trải nghiệm của nhóm người dùng tệ nhất. Average che giấu tail latency.
+
+### Exercise 7.3: Eval & quality gate
+- **Kết quả:** v1 đạt 4.3%. v2 đạt 91.3%, sai `security-02` và `scaling-03`. Sau khi thêm 2 tài liệu (HPA, JWT) vào `KNOWLEDGE_BASE` trong `develop/utils/mock_llm.py`, v2 đạt **100% (23/23), 0 regression**. Lệnh eval cuối in `Quality gate ... ✅ PASS`.
+- **Job CI:** [.github/workflows/eval.yml](.github/workflows/eval.yml). Job bật agent v2 (`MOCK_ERROR_RATE=0`), chờ `/health`, rồi chạy `run_eval.py --min-accuracy 0.85`. Nếu accuracy dưới 85% hoặc có regression, script trả exit code 1, job fail, và PR bị chặn merge khi bật branch protection *Require status checks to pass*.
+
+---
+
 ## AI Log
 - **Part 1**: Hỏi AI hỗ trợ kiểm tra `curl` tới `localhost:8000/ask` và tổng hợp câu trả lời Part 1 từ `01-localhost-vs-production/develop/app.py` và `01-localhost-vs-production/production/app.py`; đã đối chiếu trực tiếp với code nguồn và kết quả `curl.exe` thực tế trên máy.
 - **Part 2**: Nhờ AI build `my-agent:develop`, `my-agent:advanced`, chạy Docker Compose stack qua Nginx, đo dung lượng bằng `docker images my-agent` và ghi lại kết quả vào `MISSION_ANSWERS.md`.
 - **Part 3**: Nhờ AI sửa `03-cloud-deployment/render/render.yaml` (`rootDir`, `ipAllowList: []`) để deploy Render Blueprint, và tổng hợp phần so sánh `railway.toml` vs `render.yaml` cùng mô tả pipeline Cloud Run (`cloudbuild.yaml`, `service.yaml`).
 - **Part 4**: Nhờ AI cài `pyjwt`, chạy `04-api-gateway/production/app.py`, kiểm tra thực tế các response `401`, `200`, `429` và tổng hợp phần trả lời Exercise 4.1–4.4 vào `MISSION_ANSWERS.md`.
 - **Part 5**: Nhờ AI khởi động Docker Compose stack `05-scaling-reliability/production/` với 3 replicas, test `/health` qua Nginx, đọc code `develop/app.py` và `production/app.py` để tổng hợp trả lời Exercise 5.1–5.5 vào `MISSION_ANSWERS.md`.
+- **Part 7 (Bước 1)**: Nhờ AI chạy agent v1/v2, load test 4 mức concurrency và 3 mức `MOCK_SLOW_RATE`, eval v1/v2, thêm metric `agent_question_length_chars`, bổ sung `KNOWLEDGE_BASE` (HPA, JWT), viết job CI `.github/workflows/eval.yml` và điền mục 1–3 của `BENCHMARK_REPORT.md`. Mọi con số lấy từ file JSON trong `develop/reports/`.
