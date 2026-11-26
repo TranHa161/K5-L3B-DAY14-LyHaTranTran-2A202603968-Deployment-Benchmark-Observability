@@ -139,14 +139,15 @@ Chọn 1 trace chậm nhất bạn tìm được (lấy qua Jaeger API, tìm tro
 {"ts": "2026-11-26T10:15:27.411624+00:00", "level": "INFO", "service": "observable-agent", "instance": "7cce0fa97ea8", "event": "http_request", "trace_id": "b3686d0cc91fe78493dcfb3cb1798dda", "span_id": "7ffaf14ba7cc0b70", "request_id": "ccfdca71b505", "method": "POST", "route": "/ask", "status": 200, "ms": 2872.9}
 ```
 
-Trace lỗi (tìm bằng tag `error=true`):
+Trace lỗi (tìm bằng tag `error=true`, đúng trace trong ảnh `screenshots/jaeger-error-trace.png`):
 
-- `trace_id`: `cbe4531e3f33de86bad338110ec0361e`. Tổng 122.5 ms, trả 503.
-- Span `chat mock-llm-small` có status ERROR, attribute `error.type=upstream_unavailable`, và event `exception` (`utils.mock_llm.LLMError: Upstream LLM error: 503 Service Unavailable (mock)`, kèm stacktrace tới `mock_llm.py` dòng 206).
+- `trace_id`: `0f91377bfe56ed26d5fca5f893e73deb` (instance `3a818e605321`). Tổng 199 ms, trả 503.
+- Span `chat mock-llm-small` (69.6 ms) có status ERROR, attribute `error.type=upstream_unavailable`, và event `exception` gồm `exception.type=utils.mock_llm.LLMError`, `exception.message=Upstream LLM error: 503 Service Unavailable (mock)`, kèm stacktrace đi từ `app/main.py` dòng 153 (`run_agent`) tới `utils/mock_llm.py` dòng 206 (`generate`).
+- Trace này được tạo lại sau khi Docker Desktop khởi động lại, vì Jaeger lưu trace trong RAM nên các trace cũ đã mất. Một trace lỗi trước đó (`cbe4531e3f33de86bad338110ec0361e`, 122.5 ms) có cấu trúc span và event giống hệt.
 
 ```json
-{"ts": "2026-11-26T10:21:20.069143+00:00", "level": "INFO", "service": "observable-agent", "instance": "0e487b55ea2c", "event": "llm_error", "trace_id": "cbe4531e3f33de86bad338110ec0361e", "span_id": "1be2316c6895aaf3", "request_id": "3d53f8a65599", "error": "Upstream LLM error: 503 Service Unavailable (mock)"}
-{"ts": "2026-11-26T10:21:20.069813+00:00", "level": "INFO", "service": "observable-agent", "instance": "0e487b55ea2c", "event": "http_request", "trace_id": "cbe4531e3f33de86bad338110ec0361e", "span_id": "1be2316c6895aaf3", "request_id": "3d53f8a65599", "method": "POST", "route": "/ask", "status": 503, "ms": 121.2}
+{"ts": "2026-11-26T14:39:24.967634+00:00", "level": "INFO", "service": "observable-agent", "instance": "3a818e605321", "event": "llm_error", "trace_id": "0f91377bfe56ed26d5fca5f893e73deb", "span_id": "804980ccc95e9b63", "request_id": "76f703b1bf23", "error": "Upstream LLM error: 503 Service Unavailable (mock)"}
+{"ts": "2026-11-26T14:39:24.969659+00:00", "level": "INFO", "service": "observable-agent", "instance": "3a818e605321", "event": "http_request", "trace_id": "0f91377bfe56ed26d5fca5f893e73deb", "span_id": "804980ccc95e9b63", "request_id": "76f703b1bf23", "method": "POST", "route": "/ask", "status": 503, "ms": 196.6}
 ```
 
 ---
