@@ -1,7 +1,7 @@
 # Deployment Information
 
 ## Public URL
-https://<TODO-ten-service>.onrender.com
+https://day14-agent-l6cg.onrender.com
 
 ## Platform
 Render (Blueprint `06-lab-complete/render.yaml`): web service `day14-agent` (Docker, build từ `06-lab-complete/Dockerfile`) và Render Key Value (Redis) `day14-agent-redis`, region Singapore, plan free.
@@ -11,7 +11,7 @@ Render (Blueprint `06-lab-complete/render.yaml`): web service `day14-agent` (Doc
 Đặt biến trước khi chạy (key lấy ở Render Dashboard → `day14-agent` → Environment, không ghi vào file):
 
 ```bash
-export BASE=https://<TODO-ten-service>.onrender.com
+export BASE=https://day14-agent-l6cg.onrender.com
 export AGENT_API_KEY=<key-tren-render>
 ```
 
@@ -40,7 +40,10 @@ curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/ask" \
 
 ### Kết quả thực tế
 ```
-TODO: dán output 4 lệnh trên (chỉ mã HTTP, không lộ key)
+GET  /health           -> 200   {"status":"ok","environment":"production",...}
+GET  /ready            -> 200   {"ready":true}
+POST /ask (no key)     -> 401
+POST /ask (with key)   -> 200
 ```
 
 ## Environment Variables Set

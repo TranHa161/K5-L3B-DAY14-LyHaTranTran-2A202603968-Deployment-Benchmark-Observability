@@ -138,7 +138,7 @@ Content-Type: application/json
 ## Part 3: Cloud Deployment
 
 ### Exercise 3.2: Render deployment & So sánh `railway.toml` với `render.yaml`
-- **Public URL (agent Part 6)**: https://<TODO-ten-service>.onrender.com, deploy thư mục `06-lab-complete/` bằng Blueprint `06-lab-complete/render.yaml` (web Docker + Render Key Value làm Redis, `REDIS_URL` lấy qua `fromService`, `AGENT_API_KEY` dùng `generateValue: true`). Chi tiết và kết quả 4 lệnh tự kiểm: [DEPLOYMENT.md](DEPLOYMENT.md).
+- **Public URL (agent Part 6)**: https://day14-agent-l6cg.onrender.com, deploy thư mục `06-lab-complete/` bằng Blueprint `06-lab-complete/render.yaml` (web Docker + Render Key Value làm Redis, `REDIS_URL` lấy qua `fromService`, `AGENT_API_KEY` dùng `generateValue: true`). Chi tiết và kết quả 4 lệnh tự kiểm: [DEPLOYMENT.md](DEPLOYMENT.md).
 - (Bản thử trước đó của app mẫu `03-cloud-deployment`: https://ai-agent-ojru.onrender.com/)
 - **Screenshot**: [screenshots/dashboard.png](screenshots/dashboard.png), [screenshots/running.png](screenshots/running.png), [screenshots/test.png](screenshots/test.png)
 
