@@ -1,8 +1,8 @@
 #  Delivery Checklist — Day 14 Lab Submission
 
-> **Student Name:** _________________________  
-> **Student ID:** _________________________  
-> **Date:** _________________________
+> **Student Name:** Lý Hà Trân Trân 
+> **Student ID:** 2A202603968 
+> **Date:** 26/11/2026 
 
 ---
 
