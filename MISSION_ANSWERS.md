@@ -296,6 +296,32 @@ Kiểm tra `GET /health` qua Nginx:
 
 ---
 
+## Part 6: Final Project (`06-lab-complete/`)
+
+Chạy `python check_production_ready.py` bản đầy đủ, có Docker. Windows không gửi được SIGTERM nên không test được phần graceful shutdown chạy local, vì vậy script được chạy trong một container Linux (`python:3.11-slim` có Docker CLI, dùng Docker của máy qua `/var/run/docker.sock` và `--network host`) trên chính thư mục `06-lab-complete/` của repo. Kết quả:
+
+```
+  📋 Checklist Deliverable
+     ✅ Dockerfile (multi-stage, < 500 MB)
+     ✅ docker-compose.yml (agent + redis)
+     ✅ .dockerignore
+     ✅ Health check endpoint (GET /health)
+     ✅ Readiness endpoint (GET /ready)
+     ✅ API Key authentication
+     ✅ Rate limiting
+     ✅ Cost guard
+     ✅ Config từ environment variables
+     ✅ Structured logging
+     ✅ Graceful shutdown
+     ✅ Public URL ready (Railway / Render config)
+----------------------------------------------------------------
+  Result: 12/12 tiêu chí đạt · 43/43 checks passed
+  🎉 PASS 12/12 — PRODUCTION READY! Deploy nào!
+================================================================
+```
+
+---
+
 ## Part 7: Benchmark & Observability (Bước 1, develop)
 
 Số liệu chi tiết và nhận xét nằm trong [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md), mục 1–3. File bằng chứng nằm trong `06-lab-complete/benchmark-observability/develop/reports/`.
@@ -326,3 +352,4 @@ Số liệu chi tiết và nhận xét nằm trong [BENCHMARK_REPORT.md](BENCHMA
 - **Part 5**: Nhờ AI khởi động Docker Compose stack `05-scaling-reliability/production/` với 3 replicas, test `/health` qua Nginx, đọc code `develop/app.py` và `production/app.py` để tổng hợp trả lời Exercise 5.1–5.5 vào `MISSION_ANSWERS.md`.
 - **Part 7 (Bước 1)**: Nhờ AI chạy agent v1/v2, load test 4 mức concurrency và 3 mức `MOCK_SLOW_RATE`, eval v1/v2, thêm metric `agent_question_length_chars`, bổ sung `KNOWLEDGE_BASE` (HPA, JWT), viết job CI `.github/workflows/eval.yml` và điền mục 1–3 của `BENCHMARK_REPORT.md`. Mọi con số lấy từ file JSON trong `develop/reports/`.
 - **Part 7 (Bước 2)**: Nhờ AI bật stack `k5-day14-observability`, sửa lỗi `PYTHONUSERBASE` trong `production/Dockerfile`, chạy Locust headless 1 và 3 instance, làm thí nghiệm A–E, đo thời gian tới firing qua Prometheus API, lấy trace chậm và trace lỗi qua Jaeger API kèm log JSON cùng `trace_id`, rồi điền mục 4–6 của `BENCHMARK_REPORT.md`. Ảnh Grafana, Jaeger và Prometheus do mình tự chụp.
+- **Part 6 (chấm)**: Nhờ AI chạy `check_production_ready.py` bản đầy đủ. Trên Windows, script báo ⚠️ graceful shutdown vì không gửi được SIGTERM, nên đã chạy lại trong container Linux để có kết quả `PASS 12/12`.
